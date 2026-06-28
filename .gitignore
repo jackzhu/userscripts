@@ -1,0 +1,25 @@
+# 操作系统
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 临时 / 测试产物（如 playwright MCP 截图，不应入库）
+.playwright-mcp/
+
+# 依赖与构建（油猴脚本通常无构建，预留）
+node_modules/
+# 仅借用 eslint 作格式工具，不关心其版本，故忽略 lockfile
+package-lock.json
+dist/
+build/
+
+# 备份
+*.bak
+*.tmp

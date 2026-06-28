@@ -1,0 +1,15 @@
+{
+  "name": "userscripts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "个人维护的油猴脚本（UserScript）集合",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
+  },
+  "devDependencies": {
+    "eslint": "^10.5.0",
+    "eslint-plugin-userscripts": "^0.5.6"
+  }
+}
