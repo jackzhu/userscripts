@@ -2,7 +2,7 @@
 // @name               GitHub README CN
 // @name:zh-CN         GitHub README 中文版
 // @namespace          https://github.com/jackzhu/userscripts
-// @version            1.11.1
+// @version            1.11.2
 // @description        Repo ships a Chinese README you never see? Auto-swap it in as the default view on every GitHub repo.
 // @description:zh-CN  仓库明明带了中文 README，打开却是英文？进入 GitHub 仓库主页时，脚本自动把英文 README 换成中文版。
 // @author             Jack Zhu
@@ -25,10 +25,10 @@
   // config —— 常量
   // ===========================================================================
   // 中文 README 文件名匹配：readme.zh-cn.md / README-zh_CN.md / README-zhCN.md /
-  // readme.cn.md / readme.简体中文.md 等。分隔符允许 . _ - 三种，zh 与 cn 之间可加分隔符
-  // 也可不加（zhCN / zh-cn）。排除繁体（zh-tw）。命中的文件名用于 Banner 展示，故用白名单
-  // 正则而非宽松匹配，避免任意文件名被注入 UI。
-  const CN_README_REGEX = /^readme[._-](zh[._-]?cn|zh|cn|简体中文)\.md$/i;
+  // readme.cn.md / readme.zh-hans.md / readme.简体中文.md 等。分隔符允许 . _ - 三种，zh 与
+  // cn 之间可加分隔符也可不加（zhCN / zh-cn）。排除繁体（zh-tw、zh-hant）。命中的文件名
+  // 用于 Banner 展示，故用白名单正则而非宽松匹配，避免任意文件名被注入 UI。
+  const CN_README_REGEX = /^readme[._-](zh[._-]?cn|zh|cn|zh-hans|简体中文)\.md$/i;
   const RETRY_MS = 800;
   // 轮询上限：MutationObserver 作为慢加载兜底（README 一出现即触发），无需靠长轮询
   // 硬等；8s 足以覆盖 GitHub 慢加载，超出仍未出现视为无 README。

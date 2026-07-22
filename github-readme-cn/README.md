@@ -6,11 +6,14 @@
 
 ## 支持的中文 README 命名
 
-文件名**符合**以下规则即可被识别：`README` 大小写均可，分隔符支持 `.`、`_`、`-`，语言标记为 `zh` / `cn` / `zh-cn` / `简体中文`。
+文件名**符合**以下规则即可被识别：`README` 大小写均可，分隔符支持 `.`、`_`、`-`，语言标记为 `zh` / `cn` / `zh-cn` / `zh-hans` / `简体中文`。
 
-- `README.zh-cn.md` / `README-zh-CN.md` / `README.zh.CN.md`
-- `README-zhCN.md` / `README.zhcn.md`
+例如：
+
+- `README-zh-CN.md` / `README.zh-cn.md`
+- `README.zh-Hans.md` / `README.zh-hans.md`
 - `README.zh.md` / `README.cn.md`
+- `README.zh.CN.md` / `README-zhCN.md`
 - `README.简体中文.md`
 
 根目录下的这类文件会直接被识别；放在 `docs/` 等子目录里的，需要默认 README 里有形如 `[中文](./docs/README-zh.md)` 的链接指向它。子目录文件同样要符合上面的命名规则。
