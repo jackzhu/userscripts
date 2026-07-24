@@ -2,7 +2,7 @@
 // @name               GitHub ReadMore
 // @name:zh-CN         GitHub 阅读更多
 // @namespace          https://github.com/jackzhu/userscripts
-// @version            2.2.1
+// @version            2.2.2
 // @description        Can't understand a GitHub repo? One-click jump to ZRead / DeepWiki / CodeWiki to break down its architecture, or use ZDoc to translate the README.
 // @description:zh-CN  看不懂 GitHub 仓库？一键跳转 ZRead / DeepWiki / CodeWiki 让 AI 拆解架构，或用 ZDoc 翻译 README。
 // @author             Jack Zhu

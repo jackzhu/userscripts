@@ -2,7 +2,7 @@
 // @name               GitHub ReadMore
 // @name:zh-CN         GitHub 阅读更多
 // @namespace          https://github.com/jackzhu/userscripts
-// @version            2.2.1
+// @version            2.2.2
 // @description        Can't understand a GitHub repo? One-click jump to ZRead / DeepWiki / CodeWiki to break down its architecture, or use ZDoc to translate the README.
 // @description:zh-CN  看不懂 GitHub 仓库？一键跳转 ZRead / DeepWiki / CodeWiki 让 AI 拆解架构，或用 ZDoc 翻译 README。
 // @author             Jack Zhu
@@ -71,7 +71,8 @@
   // ===========================================================================
   // repo —— 仓库页判定（纯函数）
   // GitHub 顶层保留路径：以「双段形态」出现、可能被正则误判为 owner/repo 的非仓库路径
-  // 才需列入（单段页面如 /login、/about 正则本就不匹配，无需列入）。
+  // 才需列入。注意：列入的是前缀，正则匹配 <prefix>/，故 /login、/login/oauth/authorize
+  // 等登录相关子路径均会被排除（单段 /login 虽正则本就不匹配，但其次级页面会误匹配）。
   // 捕获组 1 = owner/repo，供 openSite 拼接目标 URL。
   // ===========================================================================
   const RESERVED_PATHS = [
@@ -79,7 +80,7 @@
     'codespaces', 'copilot', 'explore', 'marketplace', 'mcp', 'stars', 'features',
     'enterprise', 'security', 'team', 'solutions', 'resources', 'customer-stories',
     'open-source', 'sponsors', 'orgs', 'trust-center', 'partners', 'topics',
-    'trending', 'collections', 'pricing', 'new', 'sessions',
+    'trending', 'collections', 'pricing', 'new', 'sessions', 'login',
   ];
   // 捕获组 1 = owner/repo（不含 query/hash）。对 pathname 而非 href 匹配，
   // 避免 ?tab=... 或 #anchor 被并入 repoPath，拼出错误的跳转 URL。
