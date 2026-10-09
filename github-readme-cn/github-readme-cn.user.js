@@ -2,7 +2,7 @@
 // @name               GitHub README CN
 // @name:zh-CN         GitHub README 中文版
 // @namespace          https://github.com/jackzhu/userscripts
-// @version            1.11.2
+// @version            1.11.3
 // @description        Repo ships a Chinese README you never see? Auto-swap it in as the default view on every GitHub repo.
 // @description:zh-CN  仓库明明带了中文 README，打开却是英文？进入 GitHub 仓库主页时，脚本自动把英文 README 换成中文版。
 // @author             Jack Zhu
@@ -28,7 +28,17 @@
   // readme.cn.md / readme.zh-hans.md / readme.简体中文.md 等。分隔符允许 . _ - 三种，zh 与
   // cn 之间可加分隔符也可不加（zhCN / zh-cn）。排除繁体（zh-tw、zh-hant）。命中的文件名
   // 用于 Banner 展示，故用白名单正则而非宽松匹配，避免任意文件名被注入 UI。
+  // 文件名之外的另一识别维度（链接可见文本）见下方 CN_LINK_TEXTS。
   const CN_README_REGEX = /^readme[._-](zh[._-]?cn|zh|cn|zh-hans|简体中文)\.md$/i;
+  // 中文 README 链接的可见文本白名单：语言切换链接写作 [Chinese (Simplified)](./docs/xxx.md)
+  // 时，被指向的文件名可能不带语言标记（如 docs/cn-readme.md），走不了 CN_README_REGEX，
+  // 靠链接文本识别。判定前规范化（去首尾空白、折叠连续空白、转小写）后须与白名单项精确
+  // 相等——精确匹配而非子串包含，避免整句文本（如 "Read the Chinese translation"）误命中。
+  // 不含单独的 Chinese（可能指繁体）；含全角括号变体「中文（简体）」。
+  const CN_LINK_TEXTS = new Set(['中文', '简体中文', '中文（简体）', 'chinese (simplified)']);
+  function isChineseLinkText(text) {
+    return CN_LINK_TEXTS.has(text.trim().toLowerCase().replace(/\s+/g, ' '));
+  }
   const RETRY_MS = 800;
   // 轮询上限：MutationObserver 作为慢加载兜底（README 一出现即触发），无需靠长轮询
   // 硬等；8s 足以覆盖 GitHub 慢加载，超出仍未出现视为无 README。
@@ -98,8 +108,12 @@
 
     // 在当前页找中文 README 链接。扫所有 blob 文件链接（根目录文件列表 + 正文里指向
     // 子目录中文文档的语言切换链接，如 [中文](./docs/README-zh.md)——GitHub 渲染时把
-    // 相对链接规范为绝对 blob 路径，a[href^=blob] 能一并扫到）。链接的 basename 由
-    // CN_README_REGEX 白名单校验，命中即用作 fetch 目标。
+    // 相对链接规范为绝对 blob 路径，a[href^=blob] 能一并扫到）。两条命中路径任一即用作
+    // fetch 目标（按 basename 去重）：
+    //   1. 文件名：basename 由 CN_README_REGEX 白名单校验；
+    //   2. 链接文本：isChineseLinkText 白名单校验（覆盖 [Chinese (Simplified)] 指向非
+    //      规范命名文件的情况），且 basename 须以 .md 结尾，避免文本命中的链接指向图片等
+    //      非 markdown 资源。
     findChineseReadmeLink(owner, repoName) {
       const blob = `/${owner}/${repoName}/blob/`;
       const links = document.querySelectorAll(`a[href^="${blob}"]`);
@@ -108,7 +122,9 @@
       for (const link of links) {
         const href = link.getAttribute('href') || '';
         const basename = href.split('/').pop();
-        if (CN_README_REGEX.test(basename) && !seen.has(basename)) {
+        const nameHit = CN_README_REGEX.test(basename);
+        const textHit = /\.md$/i.test(basename) && isChineseLinkText(link.textContent || '');
+        if ((nameHit || textHit) && !seen.has(basename)) {
           seen.add(basename);
           const url = href.startsWith('http') ? href : `https://github.com${href}`;
           // 从 blob URL 提取 ref 之后的文件相对路径（如 docs/README-zh.md），用于横幅展示；
@@ -210,8 +226,9 @@
     if (readmeEl.hasAttribute(REPLACED_ATTR)) return;
 
     // 扫描中文 README 链接：覆盖根目录文件，以及正文里指向子目录中文文档的语言切换
-    // 链接（如 [中文](./docs/README-zh.md)）——GitHub 渲染时会把相对链接规范为绝对
-    // blob 路径 /owner/repo/blob/<ref>/path/README-zh.md，故 a[href^=blob] 能一并扫到。
+    // 链接（如 [中文](./docs/README-zh.md)，或链接文本为 Chinese (Simplified) 等中文
+    // 指示词的链接）——GitHub 渲染时会把相对链接规范为绝对 blob 路径
+    // /owner/repo/blob/<ref>/path/xxx.md，故 a[href^=blob] 能一并扫到。
     const target = dom.findChineseReadmeLink(owner, repoName);
     if (!target) return;
 
