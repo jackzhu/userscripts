@@ -23,3 +23,6 @@ build/
 # 备份
 *.bak
 *.tmp
+
+# ZCode 会话产物
+.zcode/

@@ -2,7 +2,7 @@
 // @name               GitHub README CN
 // @name:zh-CN         GitHub README 中文版
 // @namespace          https://github.com/jackzhu/userscripts
-// @version            1.11.3
+// @version            1.11.4
 // @description        Repo ships a Chinese README you never see? Auto-swap it in as the default view on every GitHub repo.
 // @description:zh-CN  仓库明明带了中文 README，打开却是英文？进入 GitHub 仓库主页时，脚本自动把英文 README 换成中文版。
 // @author             Jack Zhu
@@ -116,7 +116,12 @@
     //      非 markdown 资源。
     findChineseReadmeLink(owner, repoName) {
       const blob = `/${owner}/${repoName}/blob/`;
-      const links = document.querySelectorAll(`a[href^="${blob}"]`);
+      // href 前缀匹配须加 i（大小写不敏感）标志：地址栏 owner/repo 的大小写可能不同于
+      // 仓库规范名（GitHub 对大小写不符的仓库 URL 不重定向，pathname 保持输入原样，如
+      // /sillytavern/SillyTavern），而页面内 blob 链接的 href 按 GitHub 规范名渲染
+      // （/SillyTavern/SillyTavern/blob/...）——区分大小写的匹配会扫到 0 个链接而静默放弃。
+      // 后续 fetch/横幅均取自链接的真实 href，不受此匹配方式影响。
+      const links = document.querySelectorAll(`a[href^="${blob}" i]`);
 
       const seen = new Set();
       for (const link of links) {

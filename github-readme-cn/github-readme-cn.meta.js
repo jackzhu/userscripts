@@ -2,7 +2,7 @@
 // @name               GitHub README CN
 // @name:zh-CN         GitHub README 中文版
 // @namespace          https://github.com/jackzhu/userscripts
-// @version            1.11.3
+// @version            1.11.4
 // @description        Repo ships a Chinese README you never see? Auto-swap it in as the default view on every GitHub repo.
 // @description:zh-CN  仓库明明带了中文 README，打开却是英文？进入 GitHub 仓库主页时，脚本自动把英文 README 换成中文版。
 // @author             Jack Zhu
